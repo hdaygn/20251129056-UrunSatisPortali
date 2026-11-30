@@ -1,0 +1,106 @@
+@{
+    ViewData["Title"] = "Ürünler";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+}
+
+@section Actions {
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni Ürün</a>
+}
+
+<div class="card-x">
+    <div class="card-x-header flex-wrap gap-2">
+        <span>Ürün Listesi <span class="badge text-bg-light">AJAX</span></span>
+        <div class="d-flex flex-wrap gap-2">
+            <input type="search" id="search" class="form-control form-control-sm" placeholder="Ürün / marka ara..." style="width:200px" />
+            <select id="categoryFilter" class="form-select form-select-sm" style="width:170px">
+                <option value="">Tüm kategoriler</option>
+                @foreach (var c in categories)
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            </select>
+            <select id="stockFilter" class="form-select form-select-sm" style="width:150px">
+                <option value="">Tüm stoklar</option>
+                <option value="low">Kritik stok (≤5)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Tablo AJAX ile buraya yüklenir -->
+    <div id="productTable">
+        <div class="text-center text-muted py-5"><div class="spinner-border spinner-border-sm"></div> Yükleniyor...</div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // 1) Listeyi AJAX ile yükle (sunucu HTML partial döner)
+        function loadProducts() {
+            $.ajax({
+                url: '@Url.Action("List")',
+                type: 'GET',
+                data: {
+                    search: $('#search').val(),
+                    categoryId: $('#categoryFilter').val(),
+                    stock: $('#stockFilter').val()
+                },
+                success: function (html) {
+                    $('#productTable').html(html);
+                }
+            });
+        }
+
+        let timer;
+        $('#search').on('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(loadProducts, 300); // yazmayı bitirince ara
+        });
+        $('#categoryFilter, #stockFilter').on('change', loadProducts);
+
+        // 2) Stok güncelle
+        $('#productTable').on('click', '.save-stock', function () {
+            const id = $(this).data('id');
+            const stock = $('#stock-' + id).val();
+            $.ajax({
+                url: '@Url.Action("UpdateStock")',
+                type: 'POST',
+                data: { id: id, stock: stock },
+                success: function (res) {
+                    showToast(res.message, res.success);
+                    if (res.success) loadProducts();
+                }
+            });
+        });
+
+        // 3) Satışa aç / kapat
+        $('#productTable').on('change', '.toggle-active', function () {
+            const $sw = $(this);
+            $.ajax({
+                url: '@Url.Action("ToggleActive")',
+                type: 'POST',
+                data: { id: $sw.data('id') },
+                success: function (res) {
+                    showToast(res.message, res.success);
+                    if (!res.success) $sw.prop('checked', !$sw.prop('checked'));
+                }
+            });
+        });
+
+        // 4) Sil
+        $('#productTable').on('click', '.delete-product', function () {
+            const id = $(this).data('id');
+            if (!confirm('Ürün silinsin mi?')) return;
+            $.ajax({
+                url: '@Url.Action("Delete")',
+                type: 'POST',
+                data: { id: id },
+                success: function (res) {
+                    showToast(res.message, res.success);
+                    if (res.success) $('#row-' + id).fadeOut(200, function () { $(this).remove(); });
+                }
+            });
+        });
+
+        loadProducts();
+    </script>
+}

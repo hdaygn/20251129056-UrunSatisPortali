@@ -1,0 +1,48 @@
+@model Order
+@{
+    ViewData["Title"] = "Sipariş " + Model.OrderNumber;
+}
+
+@section Actions {
+    <a asp-action="Index" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> Siparişler</a>
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card-x">
+            <div class="card-x-header">Ürünler <span class="badge @Model.Status.BadgeClass()">@Model.Status.DisplayName()</span></div>
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Ürün</th><th>Adet</th><th>Birim Fiyat</th><th class="text-end">Tutar</th></tr></thead>
+                <tbody>
+                    @foreach (var i in Model.Items)
+                    {
+                        <tr>
+                            <td>@i.Product?.Name</td>
+                            <td>@i.Quantity</td>
+                            <td>@i.UnitPrice.ToTL()</td>
+                            <td class="text-end fw-semibold">@i.LineTotal.ToTL()</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot><tr><th colspan="3" class="text-end">Genel Toplam</th><th class="text-end">@Model.TotalAmount.ToTL()</th></tr></tfoot>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-x p-3">
+            <h2 class="h6 fw-semibold">Müşteri</h2>
+            <p class="mb-1">@Model.User?.FullName</p>
+            <p class="small text-muted mb-1">@Model.User?.Email · @Model.User?.Phone</p>
+            <hr />
+            <h2 class="h6 fw-semibold">Teslimat Adresi</h2>
+            <p class="small">@Model.ShippingAddress</p>
+            @if (!string.IsNullOrEmpty(Model.Note))
+            {
+                <h2 class="h6 fw-semibold">Not</h2>
+                <p class="small">@Model.Note</p>
+            }
+            <hr />
+            <div class="small text-muted">Sipariş tarihi: @Model.CreatedAt.ToTrDate()</div>
+        </div>
+    </div>
+</div>

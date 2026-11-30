@@ -1,0 +1,30 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Siparişlerim";
+}
+
+<div class="container">
+    <h1 class="h4 fw-bold mb-3"><i class="bi bi-receipt text-primary"></i> Siparişlerim</h1>
+
+    @if (!Model.Any())
+    {
+        <div class="box text-center py-5 text-muted">Henüz siparişiniz yok.</div>
+    }
+
+    @foreach (var o in Model)
+    {
+        <div class="box mb-3">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                <div><strong>@o.OrderNumber</strong> <span class="text-muted small">· @o.CreatedAt.ToTrDate()</span></div>
+                <span class="badge @o.Status.BadgeClass()">@o.Status.DisplayName()</span>
+            </div>
+            <ul class="list-unstyled small mb-2">
+                @foreach (var i in o.Items)
+                {
+                    <li>@i.Quantity × @i.Product?.Name — @i.LineTotal.ToTL()</li>
+                }
+            </ul>
+            <div class="text-end fw-semibold">Toplam: @o.TotalAmount.ToTL()</div>
+        </div>
+    }
+</div>

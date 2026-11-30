@@ -1,0 +1,51 @@
+@model List<Product>
+
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead>
+            <tr><th></th><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>Satışta</th><th class="text-end">İşlem</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr id="row-@p.Id">
+                    <td>
+                        <div class="thumb">
+                            @if (!string.IsNullOrEmpty(p.ImageUrl))
+                            {
+                                <img src="@p.ImageUrl" alt="" />
+                            }
+                            else
+                            {
+                                <i class="bi @(p.Category?.Icon ?? "bi-box")"></i>
+                            }
+                        </div>
+                    </td>
+                    <td><strong>@p.Name</strong><div class="small text-muted">@p.Brand</div></td>
+                    <td>@p.Category?.Name</td>
+                    <td class="fw-semibold text-nowrap">@p.Price.ToTL()</td>
+                    <td>
+                        <div class="input-group input-group-sm" style="width:130px">
+                            <input type="number" min="0" id="stock-@p.Id" value="@p.Stock"
+                                   class="form-control stock-input @(p.Stock <= 5 ? "border-warning" : "")" />
+                            <button type="button" class="btn btn-outline-primary save-stock" data-id="@p.Id" title="Stoğu kaydet"><i class="bi bi-check-lg"></i></button>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check form-switch m-0">
+                            <input class="form-check-input toggle-active" type="checkbox" data-id="@p.Id" checked="@p.IsActive" />
+                        </div>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <button type="button" class="btn btn-sm btn-outline-danger delete-product" data-id="@p.Id"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Ürün bulunamadı.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,78 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Sepetim";
+}
+
+<div class="container">
+    <h1 class="h4 fw-bold mb-3"><i class="bi bi-cart3 text-primary"></i> Sepetim</h1>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="box text-center py-5">
+            <i class="bi bi-cart-x fs-1 text-muted"></i>
+            <p class="mt-2">Sepetiniz boş.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Alışverişe Başla</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="box p-0">
+                    <table class="table align-middle mb-0">
+                        <thead><tr><th class="ps-3">Ürün</th><th>Fiyat</th><th style="width:150px">Adet</th><th>Tutar</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var i in Model.Items)
+                            {
+                                <tr>
+                                    <td class="ps-3"><strong>@i.Product.Name</strong><div class="small text-muted">@i.Product.Brand</div></td>
+                                    <td>@i.Product.Price.ToTL()</td>
+                                    <td>
+                                        <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
+                                            <input type="hidden" name="productId" value="@i.Product.Id" />
+                                            <input type="number" name="quantity" value="@i.Quantity" min="0" max="@i.Product.Stock" class="form-control form-control-sm" onchange="this.form.submit()" />
+                                        </form>
+                                    </td>
+                                    <td class="fw-semibold">@i.LineTotal.ToTL()</td>
+                                    <td>
+                                        <form asp-action="Remove" method="post">
+                                            <input type="hidden" name="productId" value="@i.Product.Id" />
+                                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="box">
+                    <h2 class="h6 fw-semibold">Sipariş Özeti</h2>
+                    <div class="d-flex justify-content-between fs-5 my-3"><span>Toplam</span><strong class="text-primary">@Model.Total.ToTL()</strong></div>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-action="Checkout" method="post">
+                            <div asp-validation-summary="All" class="text-danger small"></div>
+                            <div class="mb-2">
+                                <label asp-for="ShippingAddress" class="form-label small fw-semibold"></label>
+                                <textarea asp-for="ShippingAddress" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="Note" class="form-label small fw-semibold"></label>
+                                <input asp-for="Note" class="form-control" />
+                            </div>
+                            <button class="btn btn-primary w-100 py-2"><i class="bi bi-bag-check"></i> Siparişi Tamamla</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="text-muted small">Siparişi tamamlamak için üye girişi yapmalısınız.</p>
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Cart" class="btn btn-primary w-100">Giriş Yap</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

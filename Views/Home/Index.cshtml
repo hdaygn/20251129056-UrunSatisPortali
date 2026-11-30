@@ -1,0 +1,91 @@
+@model StoreViewModel
+@{
+    ViewData["Title"] = "Alışveriş";
+}
+
+<div class="container">
+    <div class="banner d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <span class="badge bg-primary mb-2">Kasım Fırsatları</span>
+            <h1 class="display-6">Aradığın her şey,<br />tek tıkla kapında.</h1>
+            <p class="text-muted mb-0">Elektronikten kitaba yüzlerce ürün, güvenli ödeme ve hızlı kargo.</p>
+        </div>
+        <i class="bi bi-bag-heart text-primary" style="font-size:6rem;opacity:.85"></i>
+    </div>
+
+    <div class="d-flex gap-2 overflow-auto pb-2 mb-4">
+        <a asp-action="Index" class="cat-chip @(Model.CategoryId == null ? "active" : "")"><i class="bi bi-grid"></i> Tümü</a>
+        @foreach (var c in Model.Categories)
+        {
+            <a asp-action="Index" asp-route-categoryId="@c.Id" class="cat-chip @(Model.CategoryId == c.Id ? "active" : "")"><i class="bi @c.Icon"></i> @c.Name</a>
+        }
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 fw-semibold mb-0">
+            @(string.IsNullOrEmpty(Model.Search) ? "Ürünler" : $"\"{Model.Search}\" için sonuçlar")
+            <span class="text-muted fw-normal">(@Model.Products.Count)</span>
+        </h2>
+        <form method="get" asp-action="Index">
+            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+            <input type="hidden" name="search" value="@Model.Search" />
+            <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                @foreach (var s in new[] { ("new", "En yeniler"), ("price-asc", "Fiyat: Artan"), ("price-desc", "Fiyat: Azalan") })
+                {
+                    if (Model.Sort == s.Item1)
+                    {
+                        <option value="@s.Item1" selected>@s.Item2</option>
+                    }
+                    else
+                    {
+                        <option value="@s.Item1">@s.Item2</option>
+                    }
+                }
+            </select>
+        </form>
+    </div>
+
+    @if (!Model.Products.Any())
+    {
+        <div class="box text-center text-muted py-5"><i class="bi bi-search fs-1"></i><p class="mt-2 mb-0">Ürün bulunamadı.</p></div>
+    }
+
+    <div class="row g-3">
+        @foreach (var p in Model.Products)
+        {
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="product-card">
+                    <a asp-action="Detail" asp-route-id="@p.Id" class="product-img">
+                        @if (!string.IsNullOrEmpty(p.ImageUrl))
+                        {
+                            <img src="@p.ImageUrl" alt="@p.Name" />
+                        }
+                        else
+                        {
+                            <i class="bi @(p.Category?.Icon ?? "bi-box")"></i>
+                        }
+                        @if (p.Stock == 0)
+                        {
+                            <span class="badge text-bg-secondary stock-badge">Tükendi</span>
+                        }
+                        else if (p.Stock <= 5)
+                        {
+                            <span class="badge text-bg-warning stock-badge">Son @p.Stock ürün</span>
+                        }
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="brand">@p.Brand</div>
+                        <a asp-action="Detail" asp-route-id="@p.Id" class="name mb-2">@p.Name</a>
+                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                            <span class="price">@p.Price.ToTL()</span>
+                            <button type="button" class="btn btn-sm btn-primary rounded-circle add-to-cart" data-id="@p.Id"
+                                    title="Sepete ekle" disabled="@(p.Stock == 0)">
+                                <i class="bi bi-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

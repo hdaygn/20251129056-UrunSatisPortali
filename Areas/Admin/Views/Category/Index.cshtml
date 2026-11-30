@@ -1,0 +1,40 @@
+@model List<Category>
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+
+@section Actions {
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Yeni Kategori</a>
+}
+
+<div class="row g-3">
+    @foreach (var c in Model)
+    {
+        <div class="col-md-6 col-xl-4">
+            <div class="card-x p-3 h-100 d-flex gap-3">
+                <div class="thumb fs-4"><i class="bi @c.Icon"></i></div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between">
+                        <strong>@c.Name</strong>
+                        @if (c.IsActive)
+                        {
+                            <span class="badge text-bg-success">Yayında</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Gizli</span>
+                        }
+                    </div>
+                    <div class="small text-muted mb-2">@c.Description</div>
+                    <div class="small mb-2"><i class="bi bi-box-seam"></i> @c.Products.Count ürün</div>
+                    <div class="d-flex gap-1">
+                        <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i> Düzenle</a>
+                        <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Kategori silinsin mi?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

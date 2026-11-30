@@ -1,0 +1,74 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var related = ViewBag.Related as List<Product> ?? new List<Product>();
+}
+
+<div class="container">
+    <nav class="small mb-3">
+        <a asp-action="Index">Ana Sayfa</a> /
+        <a asp-action="Index" asp-route-categoryId="@Model.CategoryId">@Model.Category?.Name</a> /
+        <span class="text-muted">@Model.Name</span>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="product-img detail-img">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Name" style="border-radius:20px" />
+                }
+                else
+                {
+                    <i class="bi @(Model.Category?.Icon ?? "bi-box")" style="font-size:8rem"></i>
+                }
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="box h-100">
+                <div class="text-muted text-uppercase small">@Model.Brand</div>
+                <h1 class="h3 fw-bold">@Model.Name</h1>
+                <div class="price fs-3 my-3">@Model.Price.ToTL()</div>
+
+                @if (Model.Stock > 0)
+                {
+                    <p class="text-success"><i class="bi bi-check-circle"></i> Stokta (@Model.Stock adet)</p>
+                    <div class="d-flex gap-2 mb-3" style="max-width:320px">
+                        <input type="number" id="quantity" class="form-control" value="1" min="1" max="@Model.Stock" style="width:90px" />
+                        <button type="button" class="btn btn-primary flex-grow-1 add-to-cart" data-id="@Model.Id">
+                            <i class="bi bi-cart-plus"></i> Sepete Ekle
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-danger"><i class="bi bi-x-circle"></i> Bu ürün tükendi.</p>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <hr />
+                    <h2 class="h6 fw-semibold">Ürün Açıklaması</h2>
+                    <p class="mb-0">@Model.Description</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (related.Any())
+    {
+        <h2 class="h5 fw-semibold mt-5 mb-3">Benzer Ürünler</h2>
+        <div class="row g-3">
+            @foreach (var p in related)
+            {
+                <div class="col-6 col-md-3">
+                    <div class="product-card p-3">
+                        <div class="brand">@p.Brand</div>
+                        <a asp-action="Detail" asp-route-id="@p.Id" class="name">@p.Name</a>
+                        <div class="price mt-2">@p.Price.ToTL()</div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

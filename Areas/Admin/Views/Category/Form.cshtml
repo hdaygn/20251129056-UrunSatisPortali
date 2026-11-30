@@ -1,0 +1,44 @@
+@model CategoryFormViewModel
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni Kategori" : "Kategori Düzenle";
+}
+
+<div class="card-x p-4" style="max-width:640px">
+    <form asp-action="@(isNew ? "Create" : "Edit")" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+        <input type="hidden" asp-for="Id" />
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Icon" class="form-label"></label>
+            <div class="input-group">
+                <span class="input-group-text"><i id="iconPreview" class="bi @Model.Icon"></i></span>
+                <input asp-for="Icon" class="form-control" placeholder="bi-laptop" />
+            </div>
+            <div class="form-text">Örnek: bi-laptop, bi-bag, bi-book, bi-bicycle</div>
+        </div>
+        <div class="form-check form-switch mb-4">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label"></label>
+        </div>
+
+        <button class="btn btn-primary"><i class="bi bi-save"></i> Kaydet</button>
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $('#Icon').on('input', function () { $('#iconPreview').attr('class', 'bi ' + $(this).val()); });
+    </script>
+}

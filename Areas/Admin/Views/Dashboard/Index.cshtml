@@ -1,0 +1,95 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Gösterge Paneli";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card-x kpi">
+            <div><div class="value">@Model.Revenue.ToTL()</div><div class="label">Toplam satış</div></div>
+            <div class="icon bg-success-subtle text-success"><i class="bi bi-currency-exchange"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card-x kpi">
+            <div><div class="value">@Model.OrderCount</div><div class="label">Sipariş · @Model.PendingOrderCount onay bekliyor</div></div>
+            <div class="icon bg-primary-subtle text-primary"><i class="bi bi-receipt"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card-x kpi">
+            <div><div class="value">@Model.ProductCount</div><div class="label">Ürün · @Model.LowStockCount kritik stok</div></div>
+            <div class="icon bg-warning-subtle text-warning"><i class="bi bi-box-seam"></i></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card-x kpi">
+            <div><div class="value">@Model.CustomerCount</div><div class="label">Kayıtlı müşteri</div></div>
+            <div class="icon bg-info-subtle text-info"><i class="bi bi-people"></i></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card-x h-100">
+            <div class="card-x-header">Son 7 Günün Satışları</div>
+            <div class="p-3"><canvas id="salesChart" height="110"></canvas></div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card-x h-100">
+            <div class="card-x-header">Kritik Stok <a asp-controller="Product" asp-action="Index" class="small">Ürünler</a></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var p in Model.LowStockProducts)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@p.Name</span>
+                        <span class="badge @(p.Stock == 0 ? "text-bg-danger" : "text-bg-warning")">@p.Stock adet</span>
+                    </li>
+                }
+                @if (!Model.LowStockProducts.Any())
+                {
+                    <li class="list-group-item text-muted">Kritik stokta ürün yok.</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card-x">
+            <div class="card-x-header">Son Siparişler <a asp-controller="Order" asp-action="Index" class="small">Tümü</a></div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Sipariş No</th><th>Müşteri</th><th>Tarih</th><th>Tutar</th><th>Durum</th></tr></thead>
+                    <tbody>
+                        @foreach (var o in Model.LatestOrders)
+                        {
+                            <tr>
+                                <td><a asp-controller="Order" asp-action="Detail" asp-route-id="@o.Id">@o.OrderNumber</a></td>
+                                <td>@o.User?.FullName</td>
+                                <td>@o.CreatedAt.ToTrDate()</td>
+                                <td class="fw-semibold">@o.TotalAmount.ToTL()</td>
+                                <td><span class="badge @o.Status.BadgeClass()">@o.Status.DisplayName()</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('salesChart'), {
+            type: 'bar',
+            data: {
+                labels: @Json.Serialize(Model.ChartLabels),
+                datasets: [{ label: 'Satış (₺)', data: @Json.Serialize(Model.ChartValues), backgroundColor: '#4f46e5', borderRadius: 6 }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+}

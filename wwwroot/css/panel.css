@@ -1,0 +1,75 @@
+:root {
+    --primary: #4f46e5;
+    --primary-dark: #4338ca;
+}
+
+body {
+    font-family: 'Poppins', system-ui, sans-serif;
+    background: #f5f6fb;
+    font-size: 14px;
+    color: #1e293b;
+}
+
+.btn-primary { background: var(--primary); border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+/* Üst menü */
+.panel-header {
+    background: linear-gradient(90deg, #312e81, #4f46e5);
+    padding: 12px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+.panel-logo { color: #fff; font-weight: 700; font-size: 1.2rem; text-decoration: none; white-space: nowrap; }
+.panel-logo small { font-weight: 400; opacity: .7; font-size: .8rem; }
+.panel-menu { gap: 4px; margin-left: 24px; }
+.panel-menu a {
+    color: rgba(255,255,255,.8);
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.panel-menu a:hover { color: #fff; background: rgba(255,255,255,.12); }
+.panel-menu a.active { background: #fff; color: var(--primary); }
+
+@media (max-width: 991.98px) {
+    .panel-menu { margin: 10px 0 0; flex-direction: column; width: 100%; }
+}
+
+/* Kartlar */
+.card-x {
+    background: #fff;
+    border-radius: 14px;
+    border: 0;
+    box-shadow: 0 1px 4px rgba(30,41,59,.06);
+}
+.card-x .card-x-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid #eef0f6;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.kpi { padding: 18px; display: flex; justify-content: space-between; align-items: center; }
+.kpi .value { font-size: 1.6rem; font-weight: 700; }
+.kpi .label { color: #64748b; font-size: .85rem; }
+.kpi .icon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; }
+
+.table thead th { font-size: .75rem; text-transform: uppercase; color: #64748b; font-weight: 600; background: #fafbff; }
+.table > :not(caption) > * > * { padding: .7rem .85rem; }
+
+.thumb { width: 48px; height: 48px; border-radius: 10px; background: #eef2ff; display: grid; place-items: center; overflow: hidden; color: var(--primary); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.stock-input { width: 80px; }
+.form-label { font-weight: 500; font-size: .85rem; }
+
+.validation-summary-valid { display: none; }
+.field-validation-error { display: block; }

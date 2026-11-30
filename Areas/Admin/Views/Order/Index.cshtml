@@ -1,0 +1,81 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Siparişler";
+    var selected = ViewBag.Status as OrderStatus?;
+    var statuses = Enum.GetValues<OrderStatus>();
+}
+
+<div class="card-x">
+    <div class="card-x-header flex-wrap gap-2">
+        <span>Sipariş Listesi (@Model.Count)</span>
+        <div class="btn-group btn-group-sm flex-wrap">
+            <a asp-action="Index" class="btn @(selected == null ? "btn-primary" : "btn-outline-primary")">Tümü</a>
+            @foreach (var s in statuses)
+            {
+                <a asp-action="Index" asp-route-status="@s" class="btn @(selected == s ? "btn-primary" : "btn-outline-primary")">@s.DisplayName()</a>
+            }
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Sipariş No</th><th>Müşteri</th><th>Tarih</th><th>Ürün</th><th>Tutar</th><th>Durum</th><th style="width:180px">Durumu Değiştir</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@o.OrderNumber</td>
+                        <td>@o.User?.FullName<div class="small text-muted">@o.User?.Email</div></td>
+                        <td class="small">@o.CreatedAt.ToTrDate()</td>
+                        <td>@o.Items.Sum(i => i.Quantity) adet</td>
+                        <td class="fw-semibold text-nowrap">@o.TotalAmount.ToTL()</td>
+                        <td><span id="badge-@o.Id" class="badge @o.Status.BadgeClass()">@o.Status.DisplayName()</span></td>
+                        <td>
+                            <select class="form-select form-select-sm status-select" data-id="@o.Id" data-old="@((int)o.Status)">
+                                @foreach (var s in statuses)
+                                {
+                                    if (s == o.Status)
+                                    {
+                                        <option value="@((int)s)" selected>@s.DisplayName()</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@((int)s)">@s.DisplayName()</option>
+                                    }
+                                }
+                            </select>
+                        </td>
+                        <td><a asp-action="Detail" asp-route-id="@o.Id" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Sipariş yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // AJAX: sipariş durumunu sayfa yenilenmeden güncelle
+        $('.status-select').on('change', function () {
+            const $s = $(this), id = $s.data('id');
+            $.ajax({
+                url: '@Url.Action("ChangeStatus")',
+                type: 'POST',
+                data: { id: id, status: $s.val() },
+                success: function (res) {
+                    showToast(res.message, res.success);
+                    if (res.success) {
+                        $('#badge-' + id).attr('class', 'badge ' + res.badge).text(res.text);
+                        $s.data('old', $s.val());
+                    } else {
+                        $s.val($s.data('old'));
+                    }
+                },
+                error: () => $s.val($s.data('old'))
+            });
+        });
+    </script>
+}
